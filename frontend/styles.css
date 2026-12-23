@@ -13,12 +13,12 @@
   --shadow: 0 10px 30px rgba(23, 32, 58, 0.08);
 }
 html[data-theme="dark"] {
-  --bg: #0d1220;
-  --surface: #161d31;
-  --surface-2: #1c2540;
-  --text: #eef1fb;
-  --muted: #9aa7c7;
-  --border: #2a3554;
+  --bg: #0b1020;
+  --surface: #1a2340;
+  --surface-2: #232f52;
+  --text: #ffffff;
+  --muted: #c9d4f2;
+  --border: #45548a;
   --accent: #818cf8;
   --accent-strong: #a5b4fc;
   --accent-soft: #232c4d;
