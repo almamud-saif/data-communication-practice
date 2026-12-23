@@ -10,7 +10,7 @@ every lab step by step.
 
 ### How to start
 
-1. Double-click **`START-DATACOMM.bat`** (Windows). The browser opens by itself.
+1. Open the live demo: https://almamud-saif.github.io/data-communication-practice/ — or double-click **`START-DATACOMM.bat`** (Windows) to run it on your own computer.
 2. Nothing needs to be installed — it uses the Python already on the computer.
 3. In every lab you just **type and watch**: results update automatically.
    There is no Run button to hunt for.
@@ -167,3 +167,7 @@ every lab step by step.
   একই input সহ আসবে।
 - **Dark mode** — রাতে চোখের জন্য আরামদায়ক। তোমার input আর ভাষা
   পরেরবারের জন্য মনে রাখা হয়।
+
+![App screenshot](screenshots/app.png)
+
+Developed by **Md. Al Mamud**

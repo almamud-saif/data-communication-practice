@@ -1070,7 +1070,7 @@ function renderGuide() {
   const intro = state.bangla
     ? `<p>প্রতিটা lab-এ শুধু <strong>লিখো আর দেখো</strong> — result নিজে নিজেই update হয়, Run button খুঁজতে হয় না। কোনো lab-এ আটকে গেলে উপরের <strong>নীল guide box</strong> টা পড়ো, অথবা <strong>Guided tour</strong> চালাও। নিচের প্রতিটা অংশের শেষে <strong>Try</strong> button আছে, চাপলেই সেই example টা load হয়ে যাবে।</p>`
     : `<p>In every lab you just <strong>type and watch</strong> — results update by themselves, there is no Run button to hunt for. If you get stuck, read the <strong>blue guide box</strong> above each lab, or start the <strong>Guided tour</strong>. Each section below has a <strong>Try</strong> button that loads that example for you.</p>`;
-  $("guideBody").innerHTML = intro + GUIDE_SECTIONS.map((section) => `
+  $("guideBody").innerHTML = intro + '<img class="guide-shot" src="screenshots/app.png" alt="Screenshot of the Data Communication Lab">' + GUIDE_SECTIONS.map((section) => `
     <div class="guide-section">
       <h3>${escapeHtml(section[lang()].title)}</h3>
       ${section[lang()].body}

@@ -437,3 +437,5 @@ button.cell:hover { transform: translateY(-2px); }
 .tour-banner[hidden] { display: none; }
 .tour-banner p { margin: 4px 0 0; color: var(--muted); line-height: 1.6; font-size: 14.5px; }
 .tour-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.guide-shot { width: 100%; border-radius: 12px; border: 1px solid var(--border); margin: 10px 0; }
