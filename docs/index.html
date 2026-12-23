@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Communication Lab</title>
+  <meta name="description" content="Interactive data communication lab: framing, parity, CRC, Hamming code, line coding waveforms, IPv4 subnetting and an end-to-end sender-to-receiver journey.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f766e'/%3E%3Cpath d='M12 62h18V38h18v24h18V38h22' stroke='%23fff' stroke-width='8' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div>
+        <h1>Data Communication Lab</h1>
+        <p>Framing &middot; error control &middot; line coding &middot; IPv4 &middot; originally a C console project (2024)</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="backendStatus" class="status-pill"><span class="dot"></span>Checking backend&hellip;</span>
+      <button id="guideBtn" class="btn" type="button">User guide</button>
+      <button id="tourBtn" class="btn" type="button">Guided tour</button>
+      <button id="langBtn" class="btn" type="button">বাংলা</button>
+      <button id="themeToggle" class="btn btn-ghost" type="button">Dark mode</button>
+    </div>
+  </header>
+
+  <main class="lab-layout">
+    <section class="quick-start lab-quick">
+      <div>
+        <strong>Quick start</strong>
+        <span>Pick a lab, type anything, and the result updates by itself. No setup, no Run button hunting.</span>
+      </div>
+      <div class="quick-actions">
+        <button class="btn btn-primary" type="button" data-goto="journey">&#9654; Send a message end-to-end</button>
+        <button class="btn" type="button" data-goto="line">See the waveforms</button>
+        <button class="btn" type="button" data-goto="error">Break a bit, watch it heal</button>
+      </div>
+    </section>
+
+    <nav class="tabs" id="tabs" aria-label="Labs">
+      <button type="button" data-tab="framing" class="tab active">1. Framing</button>
+      <button type="button" data-tab="error" class="tab">2. Error control</button>
+      <button type="button" data-tab="line" class="tab">3. Line coding</button>
+      <button type="button" data-tab="ipv4" class="tab">4. IPv4 subnet</button>
+      <button type="button" data-tab="journey" class="tab">5. Sender &rarr; Receiver</button>
+    </nav>
+
+    <section class="lab-guide" id="labGuide" aria-live="polite"></section>
+
+    <p id="errorBox" class="error-box" hidden></p>
+
+    <!-- ================= Framing ================= -->
+    <section class="panel lab-panel" data-panel="framing">
+      <div class="lab-grid">
+        <div class="controls">
+          <h2>Framing: stuffing</h2>
+          <label>Method
+            <select id="framingMode">
+              <option value="bit_stuffing" selected>Bit stuffing</option>
+              <option value="char_stuffing">Character stuffing</option>
+            </select>
+          </label>
+          <label>Data
+            <input id="framingData" type="text" value="011111101111110" spellcheck="false">
+          </label>
+          <div id="framingBitOpts">
+            <label>Flag
+              <input id="framingFlag" type="text" value="01111110" spellcheck="false">
+            </label>
+            <p class="hint">After five 1s in a row a 0 is stuffed, so the flag can never appear inside the data.</p>
+          </div>
+          <div id="framingCharOpts" hidden>
+            <div class="two-col">
+              <label>Start flag <input id="framingStart" type="text" value="S" maxlength="1"></label>
+              <label>End flag <input id="framingEnd" type="text" value="E" maxlength="1"></label>
+            </div>
+            <p class="hint">Try data like <strong>HELLO SE</strong> — the S and E inside get doubled.</p>
+          </div>
+          <div class="preset-row">
+            <button class="btn btn-small" type="button" data-preset="framing-ones">Many ones</button>
+            <button class="btn btn-small" type="button" data-preset="framing-text">Text example</button>
+          </div>
+        </div>
+        <div class="output" id="framingOutput"></div>
+      </div>
+    </section>
+
+    <!-- ================= Error control ================= -->
+    <section class="panel lab-panel" data-panel="error" hidden>
+      <div class="lab-grid">
+        <div class="controls">
+          <h2>Error detection &amp; correction</h2>
+          <label>Method
+            <select id="errorMode">
+              <option value="hamming" selected>Hamming code (corrects 1 bit)</option>
+              <option value="crc">CRC (detects errors)</option>
+              <option value="parity">Parity bit</option>
+            </select>
+          </label>
+          <label>Data bits
+            <input id="errorData" type="text" value="1011" spellcheck="false">
+          </label>
+          <div id="crcOpts" hidden>
+            <label>Generator
+              <input id="crcGenerator" type="text" value="10011" spellcheck="false">
+            </label>
+            <p class="hint">Common generators: CRC-4 <strong>10011</strong>, CRC-8 <strong>100000111</strong>.</p>
+          </div>
+          <div id="hammingOpts">
+            <label>Parity type
+              <select id="hammingParity">
+                <option value="even" selected>Even parity</option>
+                <option value="odd">Odd parity</option>
+              </select>
+            </label>
+          </div>
+          <div id="flipOpts">
+            <label>Damage one bit (position, 0 = no damage)
+              <input id="errorFlip" type="number" value="0" min="0" step="1">
+            </label>
+            <p class="hint">Or click any bit in the codeword on the right to flip it.</p>
+            <button id="clearFlipBtn" class="btn btn-small" type="button">Clear damage</button>
+          </div>
+        </div>
+        <div class="output" id="errorOutput"></div>
+      </div>
+    </section>
+
+    <!-- ================= Line coding ================= -->
+    <section class="panel lab-panel" data-panel="line" hidden>
+      <div class="lab-grid">
+        <div class="controls">
+          <h2>Line coding waveforms</h2>
+          <label>Data bits
+            <input id="lineData" type="text" value="10110010" spellcheck="false">
+          </label>
+          <label>Main waveform
+            <select id="lineScheme">
+              <option value="manchester" selected>Manchester</option>
+              <option value="nrz_l">NRZ-L</option>
+              <option value="nrz_i">NRZ-I</option>
+              <option value="diff_manchester">Differential Manchester</option>
+              <option value="ami">AMI</option>
+            </select>
+          </label>
+          <div class="playback">
+            <button id="wavePlayBtn" class="btn btn-primary" type="button">&#9654; Play signal</button>
+            <label class="speed-label">Speed
+              <select id="waveSpeed">
+                <option value="0.35">Very slow</option>
+                <option value="0.7">Slow</option>
+                <option value="1.4" selected>Normal</option>
+                <option value="3">Fast</option>
+                <option value="6">Very fast</option>
+              </select>
+            </label>
+          </div>
+          <input id="waveSlider" class="time-slider" type="range" min="0" max="8" step="0.01" value="0" aria-label="Signal position">
+          <p class="hint" id="waveNow">Press Play and watch each bit travel on the wire.</p>
+          <button id="wavePngBtn" class="btn btn-small" type="button">Download waveform PNG</button>
+        </div>
+        <div class="output">
+          <div id="waveMain"></div>
+          <h3 class="compare-title">All five schemes, same bits</h3>
+          <div id="waveCompare"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= IPv4 ================= -->
+    <section class="panel lab-panel" data-panel="ipv4" hidden>
+      <div class="lab-grid">
+        <div class="controls">
+          <h2>IPv4 subnet calculator</h2>
+          <label>IP address
+            <input id="ipAddress" type="text" value="192.168.10.10" spellcheck="false">
+          </label>
+          <label>Prefix length <strong id="prefixLabel">/24</strong>
+            <input id="ipPrefix" type="range" min="0" max="32" step="1" value="24">
+          </label>
+          <label>Split into smaller subnets
+            <select id="ipSplit">
+              <option value="0" selected>Do not split</option>
+              <option value="25">/25 (2 subnets)</option>
+              <option value="26">/26 (4 subnets)</option>
+              <option value="27">/27 (8 subnets)</option>
+              <option value="28">/28 (16 subnets)</option>
+              <option value="29">/29 (32 subnets)</option>
+              <option value="30">/30 (64 subnets)</option>
+            </select>
+          </label>
+          <p class="hint">Drag the prefix slider: blue bits are the network part, orange bits belong to hosts.</p>
+          <div class="preset-row">
+            <button class="btn btn-small" type="button" data-preset="ip-home">Home network</button>
+            <button class="btn btn-small" type="button" data-preset="ip-campus">Campus network</button>
+            <button class="btn btn-small" type="button" data-preset="ip-public">Public IP</button>
+          </div>
+        </div>
+        <div class="output" id="ipOutput"></div>
+      </div>
+    </section>
+
+    <!-- ================= Journey ================= -->
+    <section class="panel lab-panel" data-panel="journey" hidden>
+      <div class="lab-grid">
+        <div class="controls">
+          <h2>Sender &rarr; Receiver journey</h2>
+          <label>Message (up to 12 characters)
+            <input id="journeyMessage" type="text" value="Hi" maxlength="12" spellcheck="false">
+          </label>
+          <label>Noise flips bit number (0 = clean channel)
+            <input id="journeyFlip" type="number" value="7" min="0" step="1">
+          </label>
+          <div class="playback">
+            <button id="journeyPlayBtn" class="btn btn-primary" type="button">&#9654; Play journey</button>
+            <label class="speed-label">Speed
+              <select id="journeySpeed">
+                <option value="2600">Very slow</option>
+                <option value="1700">Slow</option>
+                <option value="1000" selected>Normal</option>
+                <option value="550">Fast</option>
+              </select>
+            </label>
+          </div>
+          <p class="hint">The message is protected with Hamming parity, framed with bit stuffing, sent as a Manchester signal, damaged by noise, then checked and corrected by the receiver.</p>
+        </div>
+        <div class="output" id="journeyOutput"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>What is happening?</h2>
+        <div class="head-actions">
+          <button id="banglaBtn" class="btn btn-small" type="button">বাংলায় বুঝাও</button>
+          <button id="copyBtn" class="btn btn-small" type="button">Copy summary</button>
+          <button id="shareBtn" class="btn btn-small" type="button">Copy share link</button>
+        </div>
+      </div>
+      <p id="explanation" class="explanation"></p>
+    </section>
+
+    <section class="panel quiz-panel">
+      <div class="panel-head">
+        <h2 id="quizTitle">Check yourself</h2>
+        <span class="hint" id="quizHint">One small question for this lab.</span>
+      </div>
+      <p id="quizQuestion" class="quiz-question"></p>
+      <div id="quizOptions" class="quiz-options"></div>
+      <p id="quizFeedback" class="quiz-feedback" hidden></p>
+    </section>
+  </main>
+
+  <div class="guide-overlay" id="guideOverlay" hidden>
+    <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <div class="panel-head">
+        <h2 id="guideTitle">User guide</h2>
+        <div class="head-actions">
+          <button id="guideLangBtn" class="btn btn-small" type="button">বাংলা</button>
+          <button id="guideCloseBtn" class="btn btn-small" type="button">Close</button>
+        </div>
+      </div>
+      <div id="guideBody" class="guide-body"></div>
+    </div>
+  </div>
+
+  <div class="tour-banner" id="tourBanner" hidden>
+    <div>
+      <strong id="tourTitle"></strong>
+      <p id="tourText"></p>
+    </div>
+    <div class="tour-actions">
+      <button id="tourBackBtn" class="btn btn-small" type="button">Back</button>
+      <button id="tourNextBtn" class="btn btn-primary btn-small" type="button">Next</button>
+      <button id="tourEndBtn" class="btn btn-ghost btn-small" type="button">End tour</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    Data Communication Lab &middot; framing, parity, CRC, Hamming, line coding, IPv4 &middot; backend in Python, original project in C<br>Developed by <strong>Md. Al Mamud</strong> &copy; 2026
+  </footer>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

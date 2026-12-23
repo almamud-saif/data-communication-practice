@@ -44,17 +44,12 @@ function showError(message) {
   box.hidden = !message;
 }
 
-/* ---------------- backend ---------------- */
+/* ---------------- engine (in-browser) ---------------- */
 
 async function compute(payload) {
-  const response = await fetch("/api/compute", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "Backend request failed.");
-  return data;
+  // Runs fully in the browser via engine.js (JavaScript port of the
+  // Python backend), so the GitHub Pages version needs no server.
+  return DataCommEngine.compute(payload);
 }
 
 function payloadFor(tab) {
@@ -671,24 +666,14 @@ $("themeToggle").addEventListener("click", () => {
   } catch (e) { /* ignore */ }
   $("langBtn").textContent = state.bangla ? "English" : "বাংলা";
 
-  fetch("/api/health")
-    .then((r) => r.json())
-    .then(() => {
-      const pill = $("backendStatus");
-      pill.classList.add("ok");
-      pill.innerHTML = '<span class="dot"></span>Backend connected';
-      switchTab(state.tab);
-      const params = new URLSearchParams(location.search);
-      if (params.get("guide") === "1") openGuide();
-      if (params.get("tour") === "1") showTourStep(0);
-    })
-    .catch(() => {
-      const pill = $("backendStatus");
-      pill.classList.add("down");
-      pill.innerHTML = '<span class="dot"></span>Backend not reachable';
-      showError("Backend is not reachable. Start the app with START-DATACOMM.bat, then refresh.");
-      updateExplanation();
-    });
+  // No backend needed: the engine runs in the browser.
+  const pill = $("backendStatus");
+  pill.classList.add("ok");
+  pill.innerHTML = '<span class="dot"></span>Runs in your browser';
+  switchTab(state.tab);
+  const params = new URLSearchParams(location.search);
+  if (params.get("guide") === "1") openGuide();
+  if (params.get("tour") === "1") showTourStep(0);
 })();
 
 /* ---------------- user guide, tour, quiz ---------------- */
