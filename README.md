@@ -114,3 +114,12 @@ The updated console version can still be compiled on its own:
 gcc legacy/Data-Communication-Updated.c -o datacomm -lm
 ./datacomm
 ```
+
+## Author
+
+**Md. Al Mamud**
+
+- GitHub: https://github.com/almamud-saif
+- Portfolio: https://mdalmamud.netlify.app
+
+Copyright (c) 2026 Md. Al Mamud. Released under the [MIT License](LICENSE); please keep the copyright notice when reusing this work.
