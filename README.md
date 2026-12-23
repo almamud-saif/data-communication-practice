@@ -1,7 +1,7 @@
 # Data Communication Lab
 
 **Live demo:** https://almamud-saif.github.io/data-communication-practice/  
-The live version runs fully in your browser (the scheduling/lab engine is ported to JavaScript in `frontend/engine.js`), so there is nothing to install and no server to wait for. The Python backend stays in this repo for local use.
+The live version runs fully in your browser (the lab engine is ported to JavaScript in `frontend/engine.js`), so there is nothing to install and no server to wait for. The Python backend stays in this repo for local use.
 
 
 An interactive web lab for the core ideas of data communication. It started
